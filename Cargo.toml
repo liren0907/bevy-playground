@@ -7,6 +7,9 @@ edition = "2024"
 bevy = { version = "0.15", features = ["dynamic_linking"] }
 rand = "0.8"
 
+[workspace]
+members = ["crates/bt_core"]
+
 [profile.dev]
 opt-level = 1
 
