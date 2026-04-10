@@ -319,6 +319,7 @@ name = "bevy-playground"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "bt_core",
  "rand",
 ]
 
@@ -1387,6 +1388,14 @@ dependencies = [
  "futures-io",
  "futures-lite",
  "piper",
+]
+
+[[package]]
+name = "bt_bevy_demo"
+version = "0.1.0"
+dependencies = [
+ "bevy",
+ "bt_core",
 ]
 
 [[package]]

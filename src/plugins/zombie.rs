@@ -3,6 +3,7 @@ use rand::Rng;
 
 use crate::components::*;
 use crate::events::WaveCompleteEvent;
+use crate::plugins::zombie_bt::new_bt_component;
 use crate::resources::{AppState, EnemySpawnTimer, WaveState};
 
 pub struct ZombiePlugin;
@@ -13,8 +14,6 @@ impl Plugin for ZombiePlugin {
             Update,
             (
                 spawn_zombies,
-                zombie_chase_ai,
-                zombie_spitter_fire,
                 check_wave_complete,
                 increase_difficulty,
             )
@@ -27,8 +26,6 @@ const ZOMBIE_SIZE: f32 = 28.0;
 const WALKER_SPEED: f32 = 100.0;
 const RUNNER_SPEED: f32 = 200.0;
 const SPITTER_SPEED: f32 = 60.0;
-const SPIT_SPEED: f32 = 350.0;
-const SPIT_SIZE: f32 = 6.0;
 
 fn spawn_zombies(
     mut commands: Commands,
@@ -108,6 +105,9 @@ fn spawn_zombies(
         Transform::from_xyz(x, y, 0.0),
     ));
 
+    // Attach behavior tree.
+    zombie.insert(new_bt_component(kind));
+
     // Attach visual animations based on zombie type
     match kind {
         ZombieKind::Walker | ZombieKind::Spitter => {
@@ -127,83 +127,6 @@ fn spawn_zombies(
     }
 
     wave.enemies_remaining += 1;
-}
-
-/// Walker and Runner zombies chase the player
-fn zombie_chase_ai(
-    mut zombies: Query<
-        (&Transform, &mut Velocity, &MovementSpeed, &ZombieType),
-        With<Enemy>,
-    >,
-    player: Query<&Transform, With<Player>>,
-) {
-    let Ok(player_transform) = player.get_single() else {
-        return;
-    };
-    let player_pos = player_transform.translation.truncate();
-
-    for (transform, mut velocity, speed, zombie_type) in &mut zombies {
-        if zombie_type.0 == ZombieKind::Spitter {
-            // Spitters don't chase, they keep distance
-            let dir = (player_pos - transform.translation.truncate()).normalize_or_zero();
-            let distance = player_pos.distance(transform.translation.truncate());
-            if distance > 250.0 {
-                velocity.0 = dir * speed.0;
-            } else {
-                velocity.0 = Vec2::ZERO;
-            }
-            continue;
-        }
-        let dir = (player_pos - transform.translation.truncate()).normalize_or_zero();
-        velocity.0 = dir * speed.0;
-    }
-}
-
-/// Spitter zombies fire projectiles toward the player
-fn zombie_spitter_fire(
-    mut commands: Commands,
-    time: Res<Time>,
-    mut zombies: Query<
-        (&Transform, &ZombieType, &mut FireRate),
-        With<Enemy>,
-    >,
-    player: Query<&Transform, With<Player>>,
-) {
-    let Ok(player_transform) = player.get_single() else {
-        return;
-    };
-    let player_pos = player_transform.translation.truncate();
-
-    for (transform, zombie_type, mut fire_rate) in &mut zombies {
-        if zombie_type.0 != ZombieKind::Spitter {
-            continue;
-        }
-
-        fire_rate.cooldown.tick(time.delta());
-        if !fire_rate.cooldown.finished() {
-            continue;
-        }
-        fire_rate.cooldown.reset();
-
-        let dir =
-            (player_pos - transform.translation.truncate()).normalize_or_zero();
-
-        commands.spawn((
-            Projectile,
-            FromEnemy,
-            Damage(10.0),
-            Velocity(dir * SPIT_SPEED),
-            Lifetime::from_seconds(3.0),
-            Collider {
-                radius: SPIT_SIZE / 2.0,
-            },
-            Sprite::from_color(
-                Color::srgb(0.3, 0.8, 0.1), // green spit
-                Vec2::splat(SPIT_SIZE),
-            ),
-            Transform::from_translation(transform.translation),
-        ));
-    }
 }
 
 fn check_wave_complete(

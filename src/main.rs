@@ -7,7 +7,7 @@ mod tests;
 
 use bevy::prelude::*;
 use events::*;
-use plugins::{animation::AnimationPlugin, combat::CombatPlugin, game::GamePlugin, player::PlayerPlugin, ui::UIPlugin, zombie::ZombiePlugin};
+use plugins::{animation::AnimationPlugin, combat::CombatPlugin, game::GamePlugin, player::PlayerPlugin, ui::UIPlugin, zombie::ZombiePlugin, zombie_bt::ZombieBtPlugin};
 use resources::*;
 
 fn main() {
@@ -40,6 +40,7 @@ fn main() {
             GamePlugin,
             PlayerPlugin,
             ZombiePlugin,
+            ZombieBtPlugin,
             CombatPlugin,
             UIPlugin,
             AnimationPlugin,

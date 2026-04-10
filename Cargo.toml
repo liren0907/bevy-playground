@@ -6,9 +6,10 @@ edition = "2024"
 [dependencies]
 bevy = { version = "0.15", features = ["dynamic_linking"] }
 rand = "0.8"
+bt_core = { path = "crates/bt_core" }
 
 [workspace]
-members = ["crates/bt_core"]
+members = ["crates/bt_core", "crates/bt_bevy_demo"]
 
 [profile.dev]
 opt-level = 1

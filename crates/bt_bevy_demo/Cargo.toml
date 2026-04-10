@@ -1,0 +1,8 @@
+[package]
+name = "bt_bevy_demo"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+bt_core = { path = "../bt_core" }
+bevy = { version = "0.15", features = ["dynamic_linking"] }
